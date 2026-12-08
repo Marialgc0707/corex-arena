@@ -1,0 +1,5 @@
+import {useSocios} from '../members';import {CL} from '../data';import {useApp} from '../store';import {useShop} from '../shop';import {useL} from '../L';import {useT,money} from '../lib';
+export default function Metricas(){const M=useSocios();const L=useL(),t=useT();const {att,cur}=useApp();const sales=useShop(s=>s.sales);
+const act=M.filter(m=>m.d>=0).length,tr=M.filter(m=>m.trial).length;const occ=Math.round(CL.reduce((a,c)=>a+c[2]/c[3],0)/CL.length*100);
+const K:[string,string|number][]=[[L('Retención','Retention'),Math.round(act/M.length*100)+'%'],[L('Bajas (vencidas)','Churn (expired)'),M.length-act],[L('Pruebas gratis','Free trials'),tr],[L('Asistencia promedio','Avg attendance'),Math.round(att.reduce((a,b)=>a+b,0)/att.length)],[L('Ocupación media','Avg occupancy'),occ+'%'],[L('Ingresos (ventas)','Revenue (sales)'),money(sales.reduce((a,s)=>a+s.total,0),cur)]];
+return <><h1>{t('met')}</h1><div className="grid g3 sec">{K.map(([l,v])=><div className="card" key={l}><div className="lbl">{l}</div><div className="k" style={{color:'var(--g2)'}}>{v}</div></div>)}</div></>}

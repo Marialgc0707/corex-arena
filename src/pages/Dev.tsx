@@ -1,0 +1,11 @@
+import {useEffect,useState} from 'react';import {sb} from '../cloud';import {useAuth} from '../auth';import {useApp} from '../store';import {useShop} from '../shop';import {useMembers} from '../members';import {useT} from '../lib';
+const ROLES=['coach','propietario','desarrollador'];
+export default function Dev(){const t=useT();const au=useAuth();const [us,setUs]=useState<any[]>([]);const [msg,setMsg]=useState('');const [raw,setRaw]=useState(false);
+const load=()=>{sb?.from('profiles').select('id,email,role').order('email').then(({data,error})=>{setUs(data||[]);setMsg(error?error.message:'')})};useEffect(load,[]);
+const setRole=(id:string,role:string)=>sb!.from('profiles').update({role}).eq('id',id).then(({error})=>{setMsg(error?error.message:'Rol actualizado');load()});
+const K:[string,string][]=[['Versión','0.6.0'],['Entorno',sb?'Supabase':'Demo (local)'],['Tu rol',au.role],['Usuarios',String(us.length||'—')]];
+return <><h1>{t('dev')}</h1><div className="grid g4 sec">{K.map(([l,v])=><div className="card" key={l}><div className="lbl">{l}</div><div className="k" style={{fontSize:30,color:'var(--g2)'}}>{v}</div></div>)}</div>
+<div className="card sec scroll"><h2>Usuarios y roles</h2>{!sb?<p className="mu">Conecta Supabase (.env) para gestionar usuarios.</p>:<table><thead><tr><th>Correo</th><th>Rol</th></tr></thead><tbody>{us.map(u=><tr key={u.id}><td>{u.email}</td><td><select className="chip" value={u.role} onChange={e=>setRole(u.id,e.target.value)}>{ROLES.map(r=><option key={r}>{r}</option>)}</select></td></tr>)}</tbody></table>}
+<p className="lbl">Los usuarios se crean en Supabase → Authentication; aquí se cambia el rol. {msg}</p></div>
+<div className="card sec"><h2>Herramientas</h2><div className="fl"><button className="btn o" onClick={()=>setRaw(!raw)}>{'{ }'} Estado crudo</button><button className="btn o" onClick={()=>confirm('¿Borrar datos locales y recargar?')&&(localStorage.clear(),location.reload())}>Borrar datos locales</button></div>
+{raw&&<pre style={{overflow:'auto',fontSize:12,color:'var(--g2)'}}>{JSON.stringify({app:{...useApp.getState(),set:undefined},shop:{ventas:useShop.getState().sales.length,caja:useShop.getState().cash},socios:useMembers.getState().socios.length},null,2)}</pre>}</div></>}

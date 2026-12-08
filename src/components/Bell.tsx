@@ -1,0 +1,16 @@
+import {useEffect,useRef,useState} from 'react';import {useNavigate} from 'react-router-dom';import {useSocios} from '../members';import {useShop} from '../shop';import {useApp} from '../store';import {useAuth} from '../auth';import {useL} from '../L';import {st} from '../lib';import {useRate} from '../rate';
+interface N{id:string;ic:string;x:string;to:string;f?:string}
+export default function Bell(){const L=useL(),nav=useNavigate(),lastRate=useRate(s=>s.history[0]?.d),M=useSocios(),prods=useShop(s=>s.prods),{warn,inact}=useShop(s=>s.cfg),cl=useApp(s=>s.cl),setApp=useApp(s=>s.set),role=useAuth(s=>s.role);
+const [open,setOpen]=useState(false);const [read,setRead]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('corex-read')||'[]')}catch{return []}});const ref=useRef<HTMLSpanElement>(null);
+useEffect(()=>{localStorage.setItem('corex-read',JSON.stringify(read.slice(-200)))},[read]);
+useEffect(()=>{const h=(e:MouseEvent)=>{if(!ref.current?.contains(e.target as Node))setOpen(false)};const k=(e:KeyboardEvent)=>e.key==='Escape'&&setOpen(false);document.addEventListener('mousedown',h);document.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',h);document.removeEventListener('keydown',k)}},[]);
+const a:N[]=[];const clean=(s:string)=>s.replace(/\W/g,'');const td=new Date().toLocaleDateString('en-CA');if((role==='coach'||role==='propietario')&&(!lastRate||new Date(lastRate).toLocaleDateString('en-CA')!==td))a.push({id:'tasa'+td,ic:'💱',x:L('Actualiza la tasa del día','Update today’s exchange rate'),to:'/tasa'});
+{const e=M.filter(m=>st(m.d)==='exp').length;if(e)a.push({id:'exp'+e,ic:'🔴',x:e+L(' membresías vencidas',' expired memberships'),to:'/socios/lista',f:'exp'});
+const w=M.filter(m=>m.d>=0&&m.d<=warn).length;if(w)a.push({id:'w'+w,ic:'🟠',x:w+L(` vencen en ${warn} días`,` expire within ${warn} days`),to:'/socios/lista',f:'w7'});
+const i=M.filter(m=>m.last>=inact&&m.d>=0).length;if(i)a.push({id:'in'+i,ic:'💤',x:i+L(` socios sin asistir hace ${inact}+ días`,` members absent ${inact}+ days`),to:'/socios/inac'});
+prods.filter(p=>p.stock<=3).forEach(p=>a.push({id:clean('st'+p.n+p.stock),ic:'📦',x:L('Stock bajo: ','Low stock: ')+p.n+` (${p.stock})`,to:'/prod'}))}
+cl.filter(c=>c.res>=c.cap).forEach(c=>a.push({id:clean('cl'+c.h+c.wl),ic:'🔥',x:c.h+L(' llena',' full')+(c.wl?` · ${c.wl} ${L('en espera','waitlisted')}`:''),to:'/clases'}));
+const u=a.filter(x=>!read.includes(x.id)).length;
+return <span className="bellw" ref={ref} style={{position:'relative'}}><button className="chip" aria-label={L('Notificaciones','Notifications')} onClick={()=>setOpen(!open)}>🔔{u>0&&<b style={{background:'var(--r)',color:'#fff',borderRadius:10,padding:'0 6px',fontSize:11,marginLeft:4}}>{u}</b>}</button>
+{open&&<div className="pop" role="dialog"><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><b>{L('Notificaciones','Notifications')}</b>{u>0&&<button className="chip" onClick={()=>setRead(a.map(x=>x.id))}>{L('Marcar leídas','Mark read')}</button>}</div>
+{a.length?a.map(x=><button key={x.id} className="nav" style={{opacity:read.includes(x.id)?.55:1}} onClick={()=>{setRead([...read,x.id]);setOpen(false);x.f&&setApp({f:x.f});nav(x.to)}}>{x.ic} {x.x}</button>):<p className="mu">{L('Todo en orden 🎉','All good 🎉')}</p>}</div>}</span>}

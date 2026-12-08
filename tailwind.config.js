@@ -1,0 +1,1 @@
+export default {content:['./index.html','./src/**/*.{ts,tsx}'],theme:{extend:{colors:{bg:'#090B0C',s1:'#0F1315',s2:'#161B1E',bd:'#232A2E',g:'#22C55E',g2:'#4ADE80',exp:'#EF4444',w7:'#F59E0B',w15:'#EAB308'},fontFamily:{display:['"Barlow Condensed"','sans-serif'],sans:['Inter','sans-serif']}}}};
